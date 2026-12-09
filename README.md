@@ -1,185 +1,373 @@
+<div align="center">
+
 # Four Arms
 
-Four Arms is an early-stage organization operations platform. Its current foundation brings organization accounts, role-based access, department and employee records, and audit history together in one web workspace.
+**A multi-tenant organization workspace: accounts, role-based access, people records and an append-only audit trail.**
 
-> **Project status:** foundation release; not production ready. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified scope and known gaps.
+*Understand. Execute. Protect. Connect.*
 
-## Contents
+![Status](https://img.shields.io/badge/status-foundation%20release-orange)
+![Go](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 
-- [Project overview](#project-overview)
-- [Demo screenshots](#demo-screenshots)
-- [System architecture](#system-architecture)
-- [Project index](#project-index)
-- [Run locally](#run-locally)
-- [Run with Docker Compose](#run-with-docker-compose)
-- [Tests](#tests)
-- [Security notes](#security-notes)
+<img src="docs/screenshots/03-dashboard-overview.png" alt="Four Arms workspace overview" width="92%">
 
-## Project overview
+</div>
 
-The app is a React and TypeScript single-page application backed by a Go HTTP API and PostgreSQL. It currently supports:
+> **Project status:** foundation release, **not production ready**. The INTEL, FLOW, GUARD and NEXUS modules are planned but not built yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for what is verified and what is missing.
 
-- Organization registration and sign-in
-- Server-enforced roles and permissions
-- Department and employee records
-- Append-only audit history for recorded actions
-- Tenant-scoped data access
+---
 
-The AI operating-intelligence modules (INTEL, FLOW, GUARD, and NEXUS) are not implemented yet. This repository is a foundation, not a finished enterprise platform.
+## Table of contents
 
-## Demo screenshots
+1. [Project overview](#1-project-overview)
+2. [Screenshots](#2-screenshots)
+3. [System design](#3-system-design)
+4. [Tech stack](#4-tech-stack)
+5. [Project index](#5-project-index)
+6. [API reference](#6-api-reference)
+7. [Getting started](#7-getting-started)
+8. [Testing](#8-testing)
+9. [Security](#9-security)
+10. [Roadmap](#10-roadmap)
 
-Screenshots below were captured from the running application using an isolated demo workspace and fictional sample data.
+---
+
+## 1. Project overview
+
+Four Arms is designed as an enterprise operating-intelligence platform built around four capabilities, unified by a shared core:
+
+| Arm | Purpose | Status |
+| --- | --- | --- |
+| **CORE** | Multi-tenancy, authentication, RBAC, audit | Implemented (foundation) |
+| **INTEL** | Analytics, knowledge graph, AI analyst | Planned |
+| **FLOW** | Workflows, tasks, approvals | Planned |
+| **GUARD** | Security, risk, compliance | Planned |
+| **NEXUS** | Integrations, public API, marketplace | Planned |
+
+### What works today
+
+- **Organization registration and sign-in** with a per-organization workspace
+- **Server-enforced RBAC**: permission codes grouped into per-org roles, checked on every protected route
+- **Tenant isolation** at both the application layer and the database layer (composite foreign keys)
+- **Departments and employees** with search and department filtering
+- **Append-only audit log**, written in the same transaction as the change it records
+- **Responsive UI** for desktop and mobile
+
+---
+
+## 2. Screenshots
+
+All screenshots were captured from the running application with fictional demo data (a made-up organization, "Northwind Studio").
+
+### Desktop
 
 <table>
   <tr>
-    <th>1. Sign in · desktop</th>
-    <th>2. Create workspace · desktop</th>
+    <td width="50%"><img src="docs/screenshots/01-login-desktop.png" alt="Sign in page"><br><sub><b>01 · Sign in</b></sub></td>
+    <td width="50%"><img src="docs/screenshots/02-register-desktop.png" alt="Create organization page"><br><sub><b>02 · Create organization</b></sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/01-login-desktop.png" width="100%" alt="Four Arms sign-in page on desktop"></td>
-    <td><img src="docs/screenshots/02-register-desktop.png" width="100%" alt="Four Arms organization registration page on desktop"></td>
+    <td><img src="docs/screenshots/03-dashboard-overview.png" alt="Workspace overview"><br><sub><b>03 · Workspace overview</b></sub></td>
+    <td><img src="docs/screenshots/04-departments.png" alt="Departments"><br><sub><b>04 · Departments</b></sub></td>
   </tr>
   <tr>
-    <th>3. Workspace overview · desktop</th>
-    <th>4. Departments · desktop</th>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/03-dashboard-overview.png" width="100%" alt="Four Arms dashboard overview"></td>
-    <td><img src="docs/screenshots/04-departments.png" width="100%" alt="Four Arms departments page with sample departments"></td>
-  </tr>
-  <tr>
-    <th>5. Employees · desktop</th>
-    <th>6. Audit history · desktop</th>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/05-employees.png" width="100%" alt="Four Arms employee list with fictional demo employees"></td>
-    <td><img src="docs/screenshots/06-audit-log.png" width="100%" alt="Four Arms audit log with demo events"></td>
-  </tr>
-  <tr>
-    <th>7. Sign in · mobile</th>
-    <th>8. Create workspace · mobile</th>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/07-login-mobile.png" width="100%" alt="Four Arms mobile sign-in page"></td>
-    <td><img src="docs/screenshots/08-register-mobile.png" width="100%" alt="Four Arms mobile organization registration page"></td>
-  </tr>
-  <tr>
-    <th>9. Workspace overview · mobile</th>
-    <th>10. Employees · mobile</th>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/09-dashboard-mobile.png" width="100%" alt="Four Arms mobile dashboard"></td>
-    <td><img src="docs/screenshots/10-employees-mobile.png" width="100%" alt="Four Arms employee list on mobile"></td>
+    <td><img src="docs/screenshots/05-employees.png" alt="Employees"><br><sub><b>05 · Employees (search and filter)</b></sub></td>
+    <td><img src="docs/screenshots/06-audit-log.png" alt="Audit logs"><br><sub><b>06 · Audit logs</b></sub></td>
   </tr>
 </table>
 
-## System architecture
+### Mobile
 
-Four Arms is a modular monolith: one Go API service, one PostgreSQL database, and one React SPA. In development, Vite proxies `/api` requests to Go; in the Docker setup, Nginx serves the built SPA and proxies `/api` to the API container.
+<table>
+  <tr>
+    <td width="25%"><img src="docs/screenshots/07-login-mobile.png" alt="Mobile sign in"><br><sub><b>07 · Sign in</b></sub></td>
+    <td width="25%"><img src="docs/screenshots/08-register-mobile.png" alt="Mobile create organization"><br><sub><b>08 · Create organization</b></sub></td>
+    <td width="25%"><img src="docs/screenshots/09-dashboard-mobile.png" alt="Mobile workspace overview"><br><sub><b>09 · Overview</b></sub></td>
+    <td width="25%"><img src="docs/screenshots/10-employees-mobile.png" alt="Mobile employees"><br><sub><b>10 · Employees</b></sub></td>
+  </tr>
+</table>
+
+---
+
+## 3. System design
+
+Four Arms is a **modular monolith**: one Go API binary, one PostgreSQL database and one React single-page app. This keeps deployment simple while the module boundaries (`auth`, `db`, `app`) stay clean enough to split later.
+
+### 3.1 High-level architecture
 
 ```mermaid
 flowchart LR
     U[User browser] --> SPA[React + TypeScript SPA]
-    SPA -->|/api/v1 requests| PROXY[Vite dev proxy<br/>or Nginx production proxy]
+    SPA -->|/api/v1| PROXY[Vite dev proxy<br/>or Nginx]
     PROXY --> API[Go HTTP API]
-    API --> AUTH[JWT authentication<br/>and server-side RBAC]
-    AUTH --> HANDLERS[Organization, people<br/>and audit handlers]
-    HANDLERS --> DB[(PostgreSQL)]
-    API -. startup migrations .-> MIG[Embedded SQL migrations]
+
+    subgraph API_Service[Go API service]
+        direction TB
+        MW[Middleware<br/>request log, rate limit, CORS]
+        AUTHZ[JWT validation<br/>+ permission check]
+        H[Handlers<br/>auth, users, departments,<br/>employees, audit]
+        MW --> AUTHZ --> H
+    end
+
+    API --> MW
+    H --> DB[(PostgreSQL 16)]
+    API -. on startup .-> MIG[Embedded SQL migrations]
     MIG --> DB
 ```
 
-### Data and access model
+### 3.2 Authenticated request flow
 
-- Organization-owned records are scoped to their organization.
-- The API validates the bearer token and permissions on protected requests.
-- The UI hides navigation entries based on permissions; the server remains the authority.
-- SQL migrations run automatically when the Go API starts.
-- Audit entries are written with the associated operation and are append-only.
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser (SPA)
+    participant A as Go API
+    participant D as PostgreSQL
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for tenancy and security details.
+    B->>A: POST /api/v1/auth/login (org, email, password)
+    A->>D: Load user in organization
+    A->>A: Verify PBKDF2 hash
+    A-->>B: 200 JWT (30 min)
 
-## Project index
+    B->>A: GET /api/v1/departments (Bearer JWT)
+    A->>A: Verify signature and expiry
+    A->>D: Re-check user is active, load permissions
+    A->>A: Require department:read
+    A->>D: SELECT ... WHERE organization_id = principal.org
+    D-->>A: Rows
+    A-->>B: 200 JSON
+```
+
+### 3.3 Data model
+
+Every organization-owned table carries `organization_id`. Composite foreign keys `(id, organization_id)` make cross-tenant links impossible at the database level, even with hand-written SQL.
+
+```mermaid
+erDiagram
+    ORGANIZATIONS ||--o{ USERS : has
+    ORGANIZATIONS ||--o{ ROLES : defines
+    ORGANIZATIONS ||--o{ DEPARTMENTS : owns
+    ORGANIZATIONS ||--o{ EMPLOYEES : owns
+    ORGANIZATIONS ||--o{ AUDIT_LOGS : records
+    USERS ||--o{ USER_ROLES : assigned
+    ROLES ||--o{ USER_ROLES : grants
+    ROLES ||--o{ ROLE_PERMISSIONS : includes
+    PERMISSIONS ||--o{ ROLE_PERMISSIONS : referenced_by
+    DEPARTMENTS ||--o{ EMPLOYEES : contains
+
+    ORGANIZATIONS { uuid id PK
+                    text name
+                    text slug UK }
+    USERS         { uuid id PK
+                    uuid organization_id FK
+                    text email
+                    text password_hash
+                    bool is_active }
+    ROLES         { uuid id PK
+                    uuid organization_id FK
+                    text name }
+    PERMISSIONS   { uuid id PK
+                    text code UK }
+    DEPARTMENTS   { uuid id PK
+                    uuid organization_id FK
+                    text name }
+    EMPLOYEES     { uuid id PK
+                    uuid organization_id FK
+                    uuid department_id FK
+                    text full_name
+                    text title }
+    AUDIT_LOGS    { uuid id PK
+                    uuid organization_id FK
+                    uuid actor_user_id
+                    text action
+                    jsonb detail }
+```
+
+### 3.4 Design decisions
+
+| Concern | Decision |
+| --- | --- |
+| **Tenancy** | Shared schema, `organization_id` on every org-owned table, composite FKs enforced by the database, and every query filtered by the authenticated principal's organization. Another tenant's IDs behave like missing IDs. |
+| **Authentication** | HS256 JWT, 30 minute lifetime, fixed header, `alg=none` rejected. The user is re-validated against the database on every request, so deactivation takes effect immediately. |
+| **Passwords** | PBKDF2-HMAC-SHA256, 600,000 iterations, standard library only. Login errors are uniform to avoid account enumeration. |
+| **Authorization** | Permission codes → per-organization roles → users, enforced per route on the server. The UI only hides navigation. |
+| **Audit** | `audit_logs` is append-only (a trigger rejects `UPDATE` and `DELETE`) and is written in the same transaction as the change. |
+| **Abuse control** | In-memory rate limiting on register and login. |
+| **Migrations** | Embedded SQL, applied automatically at API startup. |
+
+### 3.5 Permissions
+
+| Code | Allows |
+| --- | --- |
+| `org:manage` | Manage organization settings |
+| `user:manage` | Create and manage users |
+| `department:read` / `department:write` | View / create departments |
+| `employee:read` / `employee:write` | View / create employees |
+| `audit:read` | View the audit log |
+
+---
+
+## 4. Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 18, TypeScript, React Router 6, TanStack Query 5, Vite 5, Vitest |
+| Backend | Go 1.22 (standard `net/http`), `lib/pq` |
+| Database | PostgreSQL 16 |
+| Packaging | Docker, Docker Compose, Nginx (serves the SPA and proxies `/api`) |
+| CI | GitHub Actions: `go vet`, `go test -race`, frontend build and tests |
+
+---
+
+## 5. Project index
+
+```text
+Fourarms/
+├── frontend/                  React + TypeScript SPA
+│   └── src/
+│       ├── pages/             Login, Register, Dashboard, Departments, Employees, Audit
+│       ├── api.ts             API client and token storage
+│       ├── auth.tsx           Auth context
+│       ├── nav.ts             Permission-gated navigation (+ nav.test.ts)
+│       └── styles.css         Design system and responsive layout
+├── go-backend/
+│   ├── cmd/server/            API entry point
+│   └── internal/
+│       ├── app/               Routes, middleware, handlers, integration tests
+│       ├── auth/              Password hashing and JWT
+│       └── db/                Connection and embedded SQL migrations
+├── docs/
+│   ├── ARCHITECTURE.md        Tenancy and security model
+│   ├── SECURITY.md            Known limitations and hardening notes
+│   └── screenshots/           The ten images used in this README
+├── .github/workflows/ci.yml   Continuous integration
+├── docker-compose.yml         db + api + web
+├── .env.example               Configuration template
+└── PROJECT_STATUS.md          Verified scope and next tasks
+```
 
 | Path | Purpose |
 | --- | --- |
-| `frontend/src/` | React pages, auth state, API client, navigation, and styles |
-| `frontend/src/pages/` | Login, registration, dashboard, departments, employees, and audit views |
-| `go-backend/cmd/server/` | API executable entry point |
-| `go-backend/internal/app/` | HTTP handlers, middleware, and route wiring |
-| `go-backend/internal/auth/` | Password hashing and JWT operations |
-| `go-backend/internal/db/` | PostgreSQL connection and embedded SQL migrations |
-| `docs/ARCHITECTURE.md` | Architecture and tenancy/security model |
-| `docs/SECURITY.md` | Security notes and operating guidance |
-| `docs/screenshots/` | Ten README demo screenshots |
-| `docker-compose.yml` | PostgreSQL, API, and web service definitions |
-| `PROJECT_STATUS.md` | Verified implementation status and outstanding work |
+| [`go-backend/internal/app/server.go`](go-backend/internal/app/server.go) | Route table, auth middleware, rate limiter |
+| [`go-backend/internal/app/auth_handlers.go`](go-backend/internal/app/auth_handlers.go) | Register, login, current user, create user |
+| [`go-backend/internal/app/core_handlers.go`](go-backend/internal/app/core_handlers.go) | Departments, employees, audit list |
+| [`go-backend/internal/db/migrations/001_init.sql`](go-backend/internal/db/migrations/001_init.sql) | Full schema, seed permissions, audit trigger |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture notes |
+| [`docs/SECURITY.md`](docs/SECURITY.md) | Security notes |
 
-## Run locally
+---
 
-Requirements: PostgreSQL, Go, and Node.js/npm.
+## 6. API reference
 
-1. Create a local PostgreSQL role and database:
+Base path `/api/v1`. Protected routes need `Authorization: Bearer <token>`.
 
-   ```sh
-   createuser -P fourarms
-   createdb -O fourarms fourarms
-   ```
+| Method | Path | Permission | Description |
+| --- | --- | --- | --- |
+| `GET` | `/health` | none | Liveness check |
+| `POST` | `/auth/register` | none (rate limited) | Create an organization and its first admin |
+| `POST` | `/auth/login` | none (rate limited) | Exchange credentials for a JWT |
+| `GET` | `/me` | authenticated | Current user |
+| `GET` | `/me/permissions` | authenticated | Current user's permission codes |
+| `POST` | `/users` | `user:manage` | Create a user with a role |
+| `GET` | `/departments` | `department:read` | List departments |
+| `POST` | `/departments` | `department:write` | Create a department |
+| `GET` | `/employees` | `employee:read` | List employees |
+| `POST` | `/employees` | `employee:write` | Create an employee |
+| `GET` | `/audit-logs` | `audit:read` | List audit events |
 
-2. Start the API from `go-backend`. Set a private JWT secret of at least 32 characters and the database URL:
+---
 
-   ```powershell
-   $env:FOURARMS_JWT_SECRET = "replace-with-a-private-secret-at-least-32-characters"
-   $env:FOURARMS_DATABASE_URL = "postgres://fourarms:YOUR_PASSWORD@localhost:5432/fourarms?sslmode=disable"
-   go run ./cmd/server
-   ```
+## 7. Getting started
 
-   The API listens on `http://localhost:8080`.
+### Option A: run locally
 
-3. In a separate terminal, start the frontend:
-
-   ```sh
-   cd frontend
-   npm install
-   npm run dev
-   ```
-
-   Open `http://localhost:5173`. Vite proxies API and health requests to the local Go server.
-
-## Run with Docker Compose
-
-Copy `.env.example` to `.env`, replace the JWT secret with a private value, then run:
+**Requirements:** Go 1.22+, Node.js 22+, PostgreSQL 16.
 
 ```sh
+# 1. Database
+createuser -P fourarms
+createdb -O fourarms fourarms
+
+# 2. API (http://localhost:8080)
+cd go-backend
+export FOURARMS_JWT_SECRET="replace-with-a-private-secret-at-least-32-characters"
+export FOURARMS_DATABASE_URL="postgres://fourarms:YOUR_PASSWORD@localhost:5432/fourarms?sslmode=disable"
+go run ./cmd/server
+
+# 3. Frontend (http://localhost:5173), in a second terminal
+cd frontend
+npm install
+npm run dev
+```
+
+On Windows PowerShell, set variables with `$env:FOURARMS_JWT_SECRET = "..."`. Vite proxies `/api` and `/health` to the Go server.
+
+### Option B: Docker Compose
+
+```sh
+cp .env.example .env      # replace the JWT secret with a private value
 docker compose up --build
 ```
 
-Open `http://localhost:8081`. The compose setup starts PostgreSQL, the Go API, and the Nginx-served frontend.
+Open <http://localhost:8081>. Compose starts PostgreSQL, the Go API and the Nginx-served frontend.
 
-## Tests
+> Docker Compose and the Dockerfiles have not been executed by the project author yet; see [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
-Frontend:
+### Configuration
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `FOURARMS_JWT_SECRET` | yes | Signing secret, at least 32 characters |
+| `FOURARMS_DATABASE_URL` | yes | PostgreSQL connection string |
+| `FOURARMS_AUTH_RATE_PER_MINUTE` | no | Register/login rate limit |
+| `FOURARMS_CORS_ORIGIN` | no | Only if the browser calls the API from another origin |
+
+---
+
+## 8. Testing
 
 ```sh
-cd frontend
-npm test
-npm run build
-```
+# Frontend
+cd frontend && npm test && npm run build
 
-Backend tests require a dedicated PostgreSQL test database:
-
-```powershell
+# Backend (needs a dedicated, disposable test database)
 cd go-backend
-$env:FOURARMS_TEST_DATABASE_URL = "postgres://fourarms:YOUR_PASSWORD@localhost:5432/fourarms_test?sslmode=disable"
-go test -race ./...
+export FOURARMS_TEST_DATABASE_URL="postgres://fourarms:YOUR_PASSWORD@localhost:5432/fourarms_test?sslmode=disable"
+go vet ./... && go test -race ./...
 ```
 
-> **Warning:** backend tests drop and recreate the `public` schema of the configured test database. Never point `FOURARMS_TEST_DATABASE_URL` at a database containing data you need.
+> **Warning:** backend tests drop and recreate the `public` schema of the configured test database. Never point `FOURARMS_TEST_DATABASE_URL` at data you need.
 
-## Security notes
+The backend suite covers tenant isolation (including database-level foreign keys), RBAC, privilege-escalation attempts, uniform login errors, append-only audit, deactivated-user tokens, rate limiting and JWT/password unit tests.
 
-- Do not commit `.env` or real secrets.
-- Use a unique, high-entropy JWT secret outside local development.
-- Review [docs/SECURITY.md](docs/SECURITY.md) before exposing the service.
-- The project is not production ready; consult [PROJECT_STATUS.md](PROJECT_STATUS.md) for unimplemented security and operational work.
+---
+
+## 9. Security
+
+- Never commit `.env` or real secrets; use a unique, high-entropy JWT secret outside local development.
+- The token is stored in `sessionStorage`; serve with a strict CSP (see `frontend/nginx.conf`). Moving to httpOnly cookies with CSRF protection is the recommended next hardening step.
+- Not yet implemented: MFA, refresh tokens, password reset, email verification, account lockout, Row-Level Security.
+- The rate limiter is in-memory and per instance.
+- Not independently security-reviewed; no compliance claims are made.
+
+Details: [docs/SECURITY.md](docs/SECURITY.md).
+
+---
+
+## 10. Roadmap
+
+- [x] **Phase 1:** identity, organizations, RBAC, departments, employees, audit
+- [ ] **Phase 2:** employee update/delete, teams, invitations, notifications
+- [ ] End-to-end tests (register → create department → audit visible)
+- [ ] **INTEL:** analytics, knowledge graph, AI analyst
+- [ ] **FLOW:** workflows, tasks, approvals
+- [ ] **GUARD:** risk and security monitoring
+- [ ] **NEXUS:** integrations, public API, marketplace
+- [ ] Enterprise readiness: MFA, SSO, billing, observability
+
+---
+
+<div align="center"><sub>Four Arms · Understand. Execute. Protect. Connect.</sub></div>
