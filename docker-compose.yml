@@ -1,0 +1,17 @@
+# NOTE: not executed in the build sandbox (Docker unavailable there). Verify with `docker compose up --build`.
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: fourarms, POSTGRES_PASSWORD: fourarms, POSTGRES_DB: fourarms }
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U fourarms"], interval: 3s, retries: 20 }
+  api:
+    build: ./go-backend
+    env_file: .env
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    build: ./frontend
+    depends_on: [api]
+    ports: ["8081:80"]
+volumes:
+  pgdata:
