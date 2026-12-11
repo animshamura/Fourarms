@@ -67,22 +67,38 @@ Four Arms is designed as an enterprise operating-intelligence platform built aro
 
 ## 2. Screenshots
 
-All screenshots were captured from the running application with fictional demo data (a made-up organization, "Northwind Studio").
+Twenty screenshots covering every screen of the app. They were captured from the React frontend with fictional demo data (a made-up organization, "Northwind Studio").
 
 ### Desktop
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/01-login-desktop.png" alt="Sign in page"><br><sub><b>01 · Sign in</b></sub></td>
-    <td width="50%"><img src="docs/screenshots/02-register-desktop.png" alt="Create organization page"><br><sub><b>02 · Create organization</b></sub></td>
+    <td><img src="docs/screenshots/01-login-desktop.png" alt="Sign in page"><br><sub><b>01 · Sign in</b></sub></td>
+    <td><img src="docs/screenshots/02-register-desktop.png" alt="Create organization page"><br><sub><b>02 · Create organization</b></sub></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/03-dashboard-overview.png" alt="Workspace overview"><br><sub><b>03 · Workspace overview</b></sub></td>
     <td><img src="docs/screenshots/04-departments.png" alt="Departments"><br><sub><b>04 · Departments</b></sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/05-employees.png" alt="Employees"><br><sub><b>05 · Employees (search and filter)</b></sub></td>
-    <td><img src="docs/screenshots/06-audit-log.png" alt="Audit logs"><br><sub><b>06 · Audit logs</b></sub></td>
+    <td><img src="docs/screenshots/05-employees.png" alt="Employees"><br><sub><b>05 · Employees</b></sub></td>
+    <td><img src="docs/screenshots/06-employees-search.png" alt="Employees filtered by search"><br><sub><b>06 · Employees (search)</b></sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/07-teams.png" alt="Teams"><br><sub><b>07 · Teams</b></sub></td>
+    <td><img src="docs/screenshots/08-invitations.png" alt="Invitations"><br><sub><b>08 · Invitations</b></sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/09-notifications.png" alt="Notifications"><br><sub><b>09 · Notifications</b></sub></td>
+    <td><img src="docs/screenshots/10-intel.png" alt="INTEL analytics and knowledge"><br><sub><b>10 · INTEL</b></sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/11-flow.png" alt="FLOW projects, tasks and approvals"><br><sub><b>11 · FLOW</b></sub></td>
+    <td><img src="docs/screenshots/12-guard.png" alt="GUARD risks, findings and policies"><br><sub><b>12 · GUARD</b></sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/13-nexus.png" alt="NEXUS integrations and API"><br><sub><b>13 · NEXUS</b></sub></td>
+    <td><img src="docs/screenshots/14-audit-log.png" alt="Audit logs"><br><sub><b>14 · Audit logs</b></sub></td>
   </tr>
 </table>
 
@@ -90,10 +106,14 @@ All screenshots were captured from the running application with fictional demo d
 
 <table>
   <tr>
-    <td width="25%"><img src="docs/screenshots/07-login-mobile.png" alt="Mobile sign in"><br><sub><b>07 · Sign in</b></sub></td>
-    <td width="25%"><img src="docs/screenshots/08-register-mobile.png" alt="Mobile create organization"><br><sub><b>08 · Create organization</b></sub></td>
-    <td width="25%"><img src="docs/screenshots/09-dashboard-mobile.png" alt="Mobile workspace overview"><br><sub><b>09 · Overview</b></sub></td>
-    <td width="25%"><img src="docs/screenshots/10-employees-mobile.png" alt="Mobile employees"><br><sub><b>10 · Employees</b></sub></td>
+    <td width="33%"><img src="docs/screenshots/15-login-mobile.png" alt="Mobile sign in"><br><sub><b>15 · Sign in</b></sub></td>
+    <td width="33%"><img src="docs/screenshots/16-register-mobile.png" alt="Mobile create organization"><br><sub><b>16 · Create organization</b></sub></td>
+    <td width="33%"><img src="docs/screenshots/17-dashboard-mobile.png" alt="Mobile overview"><br><sub><b>17 · Overview</b></sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/screenshots/18-employees-mobile.png" alt="Mobile employees"><br><sub><b>18 · Employees</b></sub></td>
+    <td width="33%"><img src="docs/screenshots/19-flow-mobile.png" alt="Mobile FLOW"><br><sub><b>19 · FLOW</b></sub></td>
+    <td width="33%"><img src="docs/screenshots/20-audit-mobile.png" alt="Mobile audit logs"><br><sub><b>20 · Audit logs</b></sub></td>
   </tr>
 </table>
 
@@ -249,7 +269,7 @@ Fourarms/
 ├── docs/
 │   ├── ARCHITECTURE.md        Tenancy and security model
 │   ├── SECURITY.md            Known limitations and hardening notes
-│   └── screenshots/           The ten images used in this README
+│   └── screenshots/           The twenty images used in this README
 ├── .github/workflows/ci.yml   Continuous integration
 ├── docker-compose.yml         db + api + web
 ├── .env.example               Configuration template
