@@ -4,7 +4,7 @@
 
 **A multi-tenant organization workspace: accounts, role-based access, people records and an append-only audit trail.**
 
-*Understand. Execute. Protect. Connect.*
+*Understand. Execute. Protect. Connect. Monitor*
 
 ![Status](https://img.shields.io/badge/status-MVP%20release-orange)
 ![Go](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)
