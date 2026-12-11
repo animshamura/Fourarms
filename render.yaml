@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: fourarms-api
+    runtime: docker
+    plan: free
+    rootDir: go-backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: FOURARMS_DATABASE_URL
+        sync: false
+      - key: FOURARMS_JWT_SECRET
+        generateValue: true
+      - key: FOURARMS_AUTH_RATE_PER_MINUTE
+        value: "20"

@@ -6,7 +6,7 @@
 
 *Understand. Execute. Protect. Connect.*
 
-![Status](https://img.shields.io/badge/status-foundation%20release-orange)
+![Status](https://img.shields.io/badge/status-MVP%20release-orange)
 ![Go](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)
@@ -16,7 +16,7 @@
 
 </div>
 
-> **Project status:** foundation release, **not production ready**. The INTEL, FLOW, GUARD and NEXUS modules are planned but not built yet. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for what is verified and what is missing.
+> **Project status:** MVP release, **not production ready**. CORE, INTEL, FLOW, GUARD and NEXUS have implemented MVP capabilities; enterprise hardening and deeper integrations remain outstanding. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified scope and remaining limitations.
 
 ---
 
@@ -29,9 +29,11 @@
 5. [Project index](#5-project-index)
 6. [API reference](#6-api-reference)
 7. [Getting started](#7-getting-started)
-8. [Testing](#8-testing)
-9. [Security](#9-security)
-10. [Roadmap](#10-roadmap)
+8. [Cloud deployment](#8-cloud-deployment)
+9. [Configuration](#configuration)
+10. [Testing](#10-testing)
+11. [Security](#11-security)
+12. [Roadmap](#12-roadmap)
 
 ---
 
@@ -41,18 +43,23 @@ Four Arms is designed as an enterprise operating-intelligence platform built aro
 
 | Arm | Purpose | Status |
 | --- | --- | --- |
-| **CORE** | Multi-tenancy, authentication, RBAC, audit | Implemented (foundation) |
-| **INTEL** | Analytics, knowledge graph, AI analyst | Planned |
-| **FLOW** | Workflows, tasks, approvals | Planned |
-| **GUARD** | Security, risk, compliance | Planned |
-| **NEXUS** | Integrations, public API, marketplace | Planned |
+| **CORE** | Multi-tenancy, authentication, RBAC, audit | Implemented |
+| **INTEL** | Workspace metrics and knowledge entities | MVP implemented |
+| **FLOW** | Projects, tasks and approvals | MVP implemented |
+| **GUARD** | Risks, findings and policies | MVP implemented |
+| **NEXUS** | Integrations, webhooks and API keys | MVP implemented |
 
 ### What works today
 
 - **Organization registration and sign-in** with a per-organization workspace
 - **Server-enforced RBAC**: permission codes grouped into per-org roles, checked on every protected route
-- **Tenant isolation** at both the application layer and the database layer (composite foreign keys)
-- **Departments and employees** with search and department filtering
+- **Tenant isolation** at both the application layer and database layer (composite foreign keys)
+- **Departments, employees and teams** with search, filtering and tenant-scoped management
+- **Invitations and in-app notifications**
+- **INTEL** workspace summaries, metrics and knowledge entities
+- **FLOW** projects, tasks and approvals
+- **GUARD** risks, security findings and policies
+- **NEXUS** integrations, webhooks and API-key management
 - **Append-only audit log**, written in the same transaction as the change it records
 - **Responsive UI** for desktop and mobile
 
@@ -228,7 +235,7 @@ erDiagram
 Fourarms/
 ├── frontend/                  React + TypeScript SPA
 │   └── src/
-│       ├── pages/             Login, Register, Dashboard, Departments, Employees, Audit
+│       ├── pages/             Login, Register, Dashboard, Core, INTEL, FLOW, GUARD, NEXUS
 │       ├── api.ts             API client and token storage
 │       ├── auth.tsx           Auth context
 │       ├── nav.ts             Permission-gated navigation (+ nav.test.ts)
@@ -253,8 +260,10 @@ Fourarms/
 | --- | --- |
 | [`go-backend/internal/app/server.go`](go-backend/internal/app/server.go) | Route table, auth middleware, rate limiter |
 | [`go-backend/internal/app/auth_handlers.go`](go-backend/internal/app/auth_handlers.go) | Register, login, current user, create user |
-| [`go-backend/internal/app/core_handlers.go`](go-backend/internal/app/core_handlers.go) | Departments, employees, audit list |
-| [`go-backend/internal/db/migrations/001_init.sql`](go-backend/internal/db/migrations/001_init.sql) | Full schema, seed permissions, audit trigger |
+| [`go-backend/internal/app/core_handlers.go`](go-backend/internal/app/core_handlers.go) | Departments, employees, teams, invitations and audit |
+| [`go-backend/internal/app/modules_handlers.go`](go-backend/internal/app/modules_handlers.go) | INTEL, FLOW, GUARD and NEXUS MVP handlers |
+| [`go-backend/internal/db/migrations/001_init.sql`](go-backend/internal/db/migrations/001_init.sql) | Core schema, seed permissions and audit trigger |
+| [`go-backend/internal/db/migrations/003_four_arms_modules.sql`](go-backend/internal/db/migrations/003_four_arms_modules.sql) | INTEL, FLOW, GUARD and NEXUS module schema |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture notes |
 | [`docs/SECURITY.md`](docs/SECURITY.md) | Security notes |
 
@@ -277,6 +286,18 @@ Base path `/api/v1`. Protected routes need `Authorization: Bearer <token>`.
 | `GET` | `/employees` | `employee:read` | List employees |
 | `POST` | `/employees` | `employee:write` | Create an employee |
 | `GET` | `/audit-logs` | `audit:read` | List audit events |
+| `GET` | `/intel/summary` | `intel:read` | Workspace analytics summary |
+| `GET` / `POST` | `/intel/metrics` | `intel:read` / `intel:write` | List or create metrics |
+| `GET` / `POST` | `/intel/nodes` | `intel:read` / `intel:write` | List or create knowledge entities |
+| `GET` / `POST` | `/flow/projects` | `flow:read` / `flow:write` | List or create projects |
+| `GET` / `POST` | `/flow/tasks` | `flow:read` / `flow:write` | List or create tasks |
+| `GET` / `POST` | `/flow/approvals` | `flow:read` / `flow:write` | List or create approvals |
+| `GET` / `POST` | `/guard/risks` | `guard:read` / `guard:write` | List or create risks |
+| `GET` / `POST` | `/guard/findings` | `guard:read` / `guard:write` | List or create findings |
+| `GET` / `POST` | `/guard/policies` | `guard:read` / `guard:write` | List or create policies |
+| `GET` / `POST` | `/nexus/integrations` | `nexus:read` / `nexus:write` | List or create integrations |
+| `GET` / `POST` | `/nexus/webhooks` | `nexus:read` / `nexus:write` | List or create webhooks |
+| `GET` / `POST` | `/nexus/api-keys` | `nexus:read` / `nexus:write` | List or create API keys |
 
 ---
 
@@ -316,6 +337,54 @@ Open <http://localhost:8081>. Compose starts PostgreSQL, the Go API and the Ngin
 
 > Docker Compose and both Dockerfiles have been executed and the web/API stack smoke-tested; see [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
+## 8. Cloud deployment (Vercel + Render + Neon)
+
+This setup deploys the Vite SPA to Vercel, the Go API to Render, and PostgreSQL to Neon. Deploy the database first, then the API, then the frontend.
+
+### 1. Create the Neon database
+
+Create a Neon project and copy its **pooled** connection string. Keep the `sslmode=require` query parameter. The API applies the embedded migrations automatically on startup; do not run the migrations separately.
+
+### 2. Deploy the API to Render
+
+Create a Render service from the repository's `render.yaml` Blueprint (`New` → `Blueprint`) or create a Web Service manually with:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `go-backend` |
+| Runtime | Docker |
+| Dockerfile | `Dockerfile` |
+| Health Check Path | `/health` |
+
+If creating the service manually, add these environment variables. The Blueprint generates the JWT secret and prompts for the database URL. Never commit either secret.
+
+| Variable | Value |
+| --- | --- |
+| `FOURARMS_DATABASE_URL` | Neon pooled connection string |
+| `FOURARMS_JWT_SECRET` | Private random value, at least 32 characters |
+| `FOURARMS_AUTH_RATE_PER_MINUTE` | Optional; defaults to `20` |
+| `FOURARMS_CORS_ORIGIN` | Set after Vercel deploys; exact production origin, e.g. `https://fourarms.vercel.app` |
+
+Render supplies `PORT` automatically. After deployment, open `https://YOUR-RENDER-SERVICE.onrender.com/health` and confirm it returns `{"status":"ok"}`.
+
+### 3. Deploy the frontend to Vercel
+
+Import the same GitHub repository into Vercel and set **Root Directory** to `frontend`. Use build command `npm run build` and output directory `dist`. The checked-in `vercel.json` sends browser-history routes to `index.html`.
+
+Set this Vercel **Production** environment variable to the public Render service origin, with no trailing slash:
+
+| Variable | Example |
+| --- | --- |
+| `VITE_API_BASE_URL` | `https://YOUR-RENDER-SERVICE.onrender.com` |
+
+Deploy or redeploy. Then copy the production Vercel origin into Render's `FOURARMS_CORS_ORIGIN` and redeploy the Render service. Use a stable production URL or custom domain; preview deployment origins are different and will not match this CORS setting.
+
+### 4. Verify the deployment
+
+Open the Vercel production URL, register a new organization, sign in, and create a department. The first Render request can be slow on plans that spin down when idle. Do not use this MVP with sensitive production data without first reviewing [docs/SECURITY.md](docs/SECURITY.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
+---
+
 ### Configuration
 
 | Variable | Required | Description |
@@ -327,7 +396,7 @@ Open <http://localhost:8081>. Compose starts PostgreSQL, the Go API and the Ngin
 
 ---
 
-## 8. Testing
+## 10. Testing
 
 ```sh
 # Frontend
@@ -345,7 +414,7 @@ The backend suite covers tenant isolation (including database-level foreign keys
 
 ---
 
-## 9. Security
+## 11. Security
 
 - Never commit `.env` or real secrets; use a unique, high-entropy JWT secret outside local development.
 - The token is stored in `sessionStorage`; serve with a strict CSP (see `frontend/nginx.conf`). Moving to httpOnly cookies with CSRF protection is the recommended next hardening step.
@@ -357,7 +426,7 @@ Details: [docs/SECURITY.md](docs/SECURITY.md).
 
 ---
 
-## 10. Roadmap
+## 12. Roadmap
 
 - [x] **Phase 1:** identity, organizations, RBAC, departments, employees, audit
 - [x] **Phase 2:** department and employee update/delete, teams, invitations, notifications
@@ -365,6 +434,10 @@ Details: [docs/SECURITY.md](docs/SECURITY.md).
 - [x] **FLOW:** projects, tasks and approvals
 - [x] **GUARD:** risks, findings and policies
 - [x] **NEXUS:** integrations, webhooks and API keys
+- [ ] INTEL production features: AI analyst, advanced analytics and knowledge graph edges
+- [ ] FLOW production features: workflow automation and approval state transitions
+- [ ] GUARD production features: continuous monitoring and compliance automation
+- [ ] NEXUS production features: integration execution, webhook delivery and API-key authentication
 - [ ] End-to-end tests (register → create department → audit visible)
 - [ ] Enterprise readiness: MFA, SSO, billing, observability
 
