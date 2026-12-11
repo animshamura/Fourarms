@@ -117,6 +117,24 @@ Twenty screenshots covering every screen of the app. They were captured from the
   </tr>
 </table>
 
+### Demo video
+
+**Four Arms: Multi-Tenant Organization Workspace (Demo)**
+
+Four Arms is a multi-tenant workspace for managing people, projects, security and integrations in one place. This short demo walks through the full application: [watch the demo (MP4, 71 s)](docs/demo/fourarms-demo.mp4).
+
+Features shown:
+
+- Organization sign-in with role-based access control
+- Dashboard, departments, employees, teams and invitations
+- INTEL: workspace metrics and knowledge entities
+- FLOW: projects, tasks and approvals
+- GUARD: risks, findings and policies
+- NEXUS: integrations, webhooks and API keys
+- Append-only audit log
+
+Built with Go, React, TypeScript and PostgreSQL. All data shown is fictional.
+
 ---
 
 ## 3. System design
@@ -269,7 +287,8 @@ Fourarms/
 ├── docs/
 │   ├── ARCHITECTURE.md        Tenancy and security model
 │   ├── SECURITY.md            Known limitations and hardening notes
-│   └── screenshots/           The twenty images used in this README
+│   ├── screenshots/           The twenty images used in this README
+│   └── demo/                  Demo video (MP4)
 ├── .github/workflows/ci.yml   Continuous integration
 ├── docker-compose.yml         db + api + web
 ├── .env.example               Configuration template
