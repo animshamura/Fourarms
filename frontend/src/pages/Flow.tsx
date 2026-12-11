@@ -1,0 +1,9 @@
+import { useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "../api";
+
+export default function Flow(){const qc=useQueryClient();const [name,setName]=useState("");const projects=useQuery({queryKey:["projects"],queryFn:()=>api<any[]>("/api/v1/flow/projects")});const tasks=useQuery({queryKey:["tasks"],queryFn:()=>api<any[]>("/api/v1/flow/tasks")});const approvals=useQuery({queryKey:["approvals"],queryFn:()=>api<any[]>("/api/v1/flow/approvals")});
+ const create=useMutation({mutationFn:(name:string)=>api("/api/v1/flow/projects",{body:{name,description:"",status:"active"}}),onSuccess:()=>{setName("");qc.invalidateQueries({queryKey:["projects"]})}});
+ const submit=(e:FormEvent)=>{e.preventDefault();create.mutate(name.trim())};
+ return <section className="page"><header className="page-header"><div><p className="eyebrow">FLOW</p><h1>Projects, Tasks & Approvals</h1></div></header><section className="panel"><form className="content-form" onSubmit={submit}><input value={name} onChange={e=>setName(e.target.value)} required placeholder="New project name" aria-label="Project name"/><button>Add project</button></form><div className="dashboard-columns"><section><h2>Projects</h2><div className="permission-list">{projects.data?.map(p=><span key={p.id}>{p.name} · {p.status}</span>)}</div></section><section><h2>Tasks</h2><div className="permission-list">{tasks.data?.map(t=><span key={t.id}>{t.title} · {t.status}</span>)}</div></section></div><h2>Approvals</h2><div className="permission-list">{approvals.data?.map(a=><span key={a.id}>{a.title} · {a.status}</span>)}</div></section></section>
+}

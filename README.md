@@ -314,7 +314,7 @@ docker compose up --build
 
 Open <http://localhost:8081>. Compose starts PostgreSQL, the Go API and the Nginx-served frontend.
 
-> Docker Compose and the Dockerfiles have not been executed by the project author yet; see [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> Docker Compose and both Dockerfiles have been executed and the web/API stack smoke-tested; see [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ### Configuration
 
@@ -360,12 +360,12 @@ Details: [docs/SECURITY.md](docs/SECURITY.md).
 ## 10. Roadmap
 
 - [x] **Phase 1:** identity, organizations, RBAC, departments, employees, audit
-- [ ] **Phase 2:** employee update/delete, teams, invitations, notifications
+- [x] **Phase 2:** department and employee update/delete, teams, invitations, notifications
+- [x] **INTEL:** workspace analytics, metrics and knowledge entities
+- [x] **FLOW:** projects, tasks and approvals
+- [x] **GUARD:** risks, findings and policies
+- [x] **NEXUS:** integrations, webhooks and API keys
 - [ ] End-to-end tests (register → create department → audit visible)
-- [ ] **INTEL:** analytics, knowledge graph, AI analyst
-- [ ] **FLOW:** workflows, tasks, approvals
-- [ ] **GUARD:** risk and security monitoring
-- [ ] **NEXUS:** integrations, public API, marketplace
 - [ ] Enterprise readiness: MFA, SSO, billing, observability
 
 ---

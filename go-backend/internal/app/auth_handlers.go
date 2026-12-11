@@ -3,9 +3,9 @@ package app
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"net/http"
-	"encoding/json"
 	"net/mail"
 	"sort"
 	"strings"
@@ -17,8 +17,8 @@ import (
 )
 
 var roleDefaults = map[string][]string{
-	"Admin":  {"org:manage", "user:manage", "department:read", "department:write", "employee:read", "employee:write", "audit:read"},
-	"Member": {"department:read", "employee:read"},
+	"Admin":  {"org:manage", "user:manage", "department:read", "department:write", "department:delete", "employee:read", "employee:write", "employee:delete", "audit:read", "team:read", "team:write", "invitation:manage", "notification:read", "intel:read", "intel:write", "flow:read", "flow:write", "guard:read", "guard:write", "nexus:read", "nexus:write"},
+	"Member": {"department:read", "employee:read", "team:read", "notification:read", "intel:read", "flow:read", "guard:read", "nexus:read"},
 }
 
 func validEmail(e string) (string, bool) {

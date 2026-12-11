@@ -103,7 +103,10 @@ a { color: var(--accent-dark); }
 }
 .primary-button:hover, .panel button:hover, .inline button:hover, .content-form button:hover { background: linear-gradient(135deg, #f0965f, #da6738); box-shadow: 0 8px 22px rgba(186,79,38,.22); }
 button:disabled { cursor: wait; opacity: .58; }
-
+.panel table button { height: 34px; margin-right: 5px; padding: 0 10px; font-size: 12px; }
+.panel table input, .panel table select { height: 38px; min-width: 120px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 0 8px; }
+.secondary { background: #eee7e1; color: var(--ink); }
+.danger { background: #a74432; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; letter-spacing: .08em; text-align: left; text-transform: uppercase; }

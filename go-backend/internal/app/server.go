@@ -69,9 +69,47 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/v1/users", s.authed("user:manage", s.handleCreateUser))
 	mux.HandleFunc("GET /api/v1/departments", s.authed("department:read", s.handleListDepartments))
 	mux.HandleFunc("POST /api/v1/departments", s.authed("department:write", s.handleCreateDepartment))
+	mux.HandleFunc("PATCH /api/v1/departments/{id}", s.authed("department:write", s.handleUpdateDepartment))
+	mux.HandleFunc("DELETE /api/v1/departments/{id}", s.authed("department:delete", s.handleDeleteDepartment))
 	mux.HandleFunc("GET /api/v1/employees", s.authed("employee:read", s.handleListEmployees))
 	mux.HandleFunc("POST /api/v1/employees", s.authed("employee:write", s.handleCreateEmployee))
+	mux.HandleFunc("PATCH /api/v1/employees/{id}", s.authed("employee:write", s.handleUpdateEmployee))
+	mux.HandleFunc("DELETE /api/v1/employees/{id}", s.authed("employee:delete", s.handleDeleteEmployee))
+	mux.HandleFunc("GET /api/v1/teams", s.authed("team:read", s.handleListTeams))
+	mux.HandleFunc("POST /api/v1/teams", s.authed("team:write", s.handleCreateTeam))
+	mux.HandleFunc("PATCH /api/v1/teams/{id}", s.authed("team:write", s.handleUpdateTeam))
+	mux.HandleFunc("DELETE /api/v1/teams/{id}", s.authed("team:write", s.handleDeleteTeam))
+	mux.HandleFunc("POST /api/v1/teams/{id}/members", s.authed("team:write", s.handleAddTeamMember))
+	mux.HandleFunc("DELETE /api/v1/teams/{id}/members/{userId}", s.authed("team:write", s.handleRemoveTeamMember))
+	mux.HandleFunc("GET /api/v1/invitations", s.authed("invitation:manage", s.handleListInvitations))
+	mux.HandleFunc("POST /api/v1/invitations", s.authed("invitation:manage", s.handleCreateInvitation))
+	mux.HandleFunc("POST /api/v1/invitations/{id}/revoke", s.authed("invitation:manage", s.handleRevokeInvitation))
+	mux.HandleFunc("GET /api/v1/notifications", s.authed("notification:read", s.handleListNotifications))
+	mux.HandleFunc("POST /api/v1/notifications/{id}/read", s.authed("notification:read", s.handleMarkNotificationRead))
 	mux.HandleFunc("GET /api/v1/audit-logs", s.authed("audit:read", s.handleListAudit))
+	mux.HandleFunc("GET /api/v1/intel/summary", s.authed("intel:read", s.handleIntelSummary))
+	mux.HandleFunc("GET /api/v1/intel/metrics", s.authed("intel:read", s.handleIntelMetrics))
+	mux.HandleFunc("POST /api/v1/intel/metrics", s.authed("intel:write", s.handleCreateMetric))
+	mux.HandleFunc("GET /api/v1/intel/nodes", s.authed("intel:read", s.handleKnowledgeNodes))
+	mux.HandleFunc("POST /api/v1/intel/nodes", s.authed("intel:write", s.handleCreateKnowledgeNode))
+	mux.HandleFunc("GET /api/v1/flow/projects", s.authed("flow:read", s.handleProjects))
+	mux.HandleFunc("POST /api/v1/flow/projects", s.authed("flow:write", s.handleCreateProject))
+	mux.HandleFunc("GET /api/v1/flow/tasks", s.authed("flow:read", s.handleTasks))
+	mux.HandleFunc("POST /api/v1/flow/tasks", s.authed("flow:write", s.handleCreateTask))
+	mux.HandleFunc("GET /api/v1/flow/approvals", s.authed("flow:read", s.handleApprovals))
+	mux.HandleFunc("POST /api/v1/flow/approvals", s.authed("flow:write", s.handleCreateApproval))
+	mux.HandleFunc("GET /api/v1/guard/risks", s.authed("guard:read", s.handleRisks))
+	mux.HandleFunc("POST /api/v1/guard/risks", s.authed("guard:write", s.handleCreateRisk))
+	mux.HandleFunc("GET /api/v1/guard/findings", s.authed("guard:read", s.handleFindings))
+	mux.HandleFunc("POST /api/v1/guard/findings", s.authed("guard:write", s.handleCreateFinding))
+	mux.HandleFunc("GET /api/v1/guard/policies", s.authed("guard:read", s.handlePolicies))
+	mux.HandleFunc("POST /api/v1/guard/policies", s.authed("guard:write", s.handleCreatePolicy))
+	mux.HandleFunc("GET /api/v1/nexus/integrations", s.authed("nexus:read", s.handleIntegrations))
+	mux.HandleFunc("POST /api/v1/nexus/integrations", s.authed("nexus:write", s.handleCreateIntegration))
+	mux.HandleFunc("GET /api/v1/nexus/webhooks", s.authed("nexus:read", s.handleWebhooks))
+	mux.HandleFunc("POST /api/v1/nexus/webhooks", s.authed("nexus:write", s.handleCreateWebhook))
+	mux.HandleFunc("GET /api/v1/nexus/api-keys", s.authed("nexus:read", s.handleAPIKeys))
+	mux.HandleFunc("POST /api/v1/nexus/api-keys", s.authed("nexus:write", s.handleCreateAPIKey))
 	return s.withCommon(mux)
 }
 
@@ -95,7 +133,7 @@ func (s *Server) withCommon(next http.Handler) http.Handler {
 		if s.cfg.CORSOrigin != "" {
 			w.Header().Set("Access-Control-Allow-Origin", s.cfg.CORSOrigin)
 			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
 			if r.Method == http.MethodOptions {
 				w.WriteHeader(http.StatusNoContent)
 				return
@@ -124,7 +162,9 @@ type bucket struct {
 	n     int
 }
 
-func newRateLimiter(limit int) *rateLimiter { return &rateLimiter{limit: limit, window: map[string]*bucket{}} }
+func newRateLimiter(limit int) *rateLimiter {
+	return &rateLimiter{limit: limit, window: map[string]*bucket{}}
+}
 
 func (l *rateLimiter) allow(key string, now time.Time) bool {
 	if l.limit <= 0 {

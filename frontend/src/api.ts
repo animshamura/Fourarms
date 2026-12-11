@@ -29,6 +29,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
     try { detail = ((await res.json()) as { detail?: string }).detail ?? detail; } catch { /* non-JSON error */ }
     throw new ApiError(res.status, detail);
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 
@@ -36,3 +37,6 @@ export interface Me { id: string; email: string; full_name: string; organization
 export interface Department { id: string; name: string }
 export interface Employee { id: string; full_name: string; title: string; department_id: string | null }
 export interface AuditEntry { id: string; actor_user_id: string | null; action: string; target_type: string; target_id: string; created_at: string }
+export interface Team { id: string; name: string }
+export interface Invitation { id: string; email: string; role_name: string; status: string; expires_at: string; created_at: string }
+export interface Notification { id: string; title: string; body: string; read_at: string | null; created_at: string }

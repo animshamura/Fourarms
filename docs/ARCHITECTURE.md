@@ -19,5 +19,6 @@ Modular monolith: one Go binary (`go-backend/cmd/server`), one PostgreSQL databa
 - `frontend/src` React + TypeScript + React Query + React Router
 
 ## Status
-Implemented: identity, organizations, users, RBAC, departments, employees, audit.
-Not started: INTEL, FLOW, GUARD, NEXUS, AI orchestration, notifications, billing, reporting, MFA, Row-Level Security.
+Implemented: identity, organizations, users, RBAC, departments, employees, audit, teams, invitations, notifications.
+Module MVP implemented: INTEL metrics/knowledge entities, FLOW projects/tasks/approvals, GUARD risks/findings/policies, NEXUS integrations/webhooks/API keys.
+Not implemented as production services: AI orchestration, integration delivery/API-key authentication middleware, workflow automation, billing, advanced reporting, MFA, Row-Level Security.

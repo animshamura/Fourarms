@@ -10,7 +10,7 @@ describe("visibleNav", () => {
     expect(labels).toContain("Departments");
     expect(labels).not.toContain("Audit logs");
   });
-  it("shows everything to an admin", () => {
-    expect(visibleNav(["department:read", "employee:read", "audit:read"])).toHaveLength(4);
+  it("shows all permitted pages to an admin", () => {
+    expect(visibleNav(["department:read", "employee:read", "team:read", "invitation:manage", "notification:read", "intel:read", "flow:read", "guard:read", "nexus:read", "audit:read"])).toHaveLength(11);
   });
 });

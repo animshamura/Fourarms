@@ -1,0 +1,9 @@
+import { useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "../api";
+
+export default function Nexus(){const qc=useQueryClient();const [name,setName]=useState("");const integrations=useQuery({queryKey:["integrations"],queryFn:()=>api<any[]>("/api/v1/nexus/integrations")});const webhooks=useQuery({queryKey:["webhooks"],queryFn:()=>api<any[]>("/api/v1/nexus/webhooks")});const keys=useQuery({queryKey:["api-keys"],queryFn:()=>api<any[]>("/api/v1/nexus/api-keys")});
+ const add=useMutation({mutationFn:(name:string)=>api("/api/v1/nexus/integrations",{body:{name,provider:"custom",status:"pending",config:{}}}),onSuccess:()=>{setName("");qc.invalidateQueries({queryKey:["integrations"]})}});
+ const submit=(e:FormEvent)=>{e.preventDefault();add.mutate(name.trim())};
+ return <section className="page"><header className="page-header"><div><p className="eyebrow">NEXUS</p><h1>Integrations & API</h1></div></header><section className="panel"><form className="content-form" onSubmit={submit}><input value={name} onChange={e=>setName(e.target.value)} required placeholder="Integration name" aria-label="Integration name"/><button>Add integration</button></form><div className="dashboard-columns"><section><h2>Integrations</h2><div className="permission-list">{integrations.data?.map(i=><span key={i.id}>{i.name} · {i.status}</span>)}</div></section><section><h2>Webhooks</h2><div className="permission-list">{webhooks.data?.map(w=><span key={w.id}>{w.name} · {w.enabled?"enabled":"disabled"}</span>)}</div></section></div><h2>API keys</h2><div className="permission-list">{keys.data?.map(k=><span key={k.id}>{k.name} · {k.key_prefix}</span>)}</div></section></section>
+}

@@ -9,6 +9,13 @@ import Dashboard from "./pages/Dashboard";
 import Departments from "./pages/Departments";
 import Employees from "./pages/Employees";
 import Audit from "./pages/Audit";
+import Teams from "./pages/Teams";
+import Invitations from "./pages/Invitations";
+import Notifications from "./pages/Notifications";
+import Intel from "./pages/Intel";
+import Flow from "./pages/Flow";
+import Guard from "./pages/Guard";
+import Nexus from "./pages/Nexus";
 
 function Layout() {
   const { logout } = useAuth();
@@ -50,6 +57,13 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="departments" element={<Departments />} />
         <Route path="employees" element={<Employees />} />
+        <Route path="teams" element={<Teams />} />
+        <Route path="invitations" element={<Invitations />} />
+        <Route path="notifications" element={<Notifications />} />
+        <Route path="intel" element={<Intel />} />
+        <Route path="flow" element={<Flow />} />
+        <Route path="guard" element={<Guard />} />
+        <Route path="nexus" element={<Nexus />} />
         <Route path="audit" element={<Audit />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

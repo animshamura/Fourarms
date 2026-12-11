@@ -1,0 +1,9 @@
+import { useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "../api";
+
+export default function Guard(){const qc=useQueryClient();const [title,setTitle]=useState("");const risks=useQuery({queryKey:["risks"],queryFn:()=>api<any[]>("/api/v1/guard/risks")});const findings=useQuery({queryKey:["findings"],queryFn:()=>api<any[]>("/api/v1/guard/findings")});const policies=useQuery({queryKey:["policies"],queryFn:()=>api<any[]>("/api/v1/guard/policies")});
+ const add=useMutation({mutationFn:(title:string)=>api("/api/v1/guard/risks",{body:{title,description:"",severity:"medium",status:"open"}}),onSuccess:()=>{setTitle("");qc.invalidateQueries({queryKey:["risks"]})}});
+ const submit=(e:FormEvent)=>{e.preventDefault();add.mutate(title.trim())};
+ return <section className="page"><header className="page-header"><div><p className="eyebrow">GUARD</p><h1>Risk & Compliance</h1></div></header><section className="panel"><form className="content-form" onSubmit={submit}><input value={title} onChange={e=>setTitle(e.target.value)} required placeholder="New risk title" aria-label="Risk title"/><button>Add risk</button></form><div className="dashboard-columns"><section><h2>Open risks</h2><div className="permission-list">{risks.data?.map(r=><span key={r.id}>{r.title} · {r.severity}</span>)}</div></section><section><h2>Findings</h2><div className="permission-list">{findings.data?.map(f=><span key={f.id}>{f.title} · {f.status}</span>)}</div></section></div><h2>Policies</h2><div className="permission-list">{policies.data?.map(p=><span key={p.id}>{p.name} · {p.enabled?"enabled":"disabled"}</span>)}</div></section></section>
+}
